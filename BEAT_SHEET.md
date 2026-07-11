@@ -1,6 +1,6 @@
 # 4TH OF JULY BOIS — teaser beat sheet
 
-Deadpan summer-comedy teaser, 29.5s, 1080×1920 (9:16), 30fps.
+Deadpan summer-comedy teaser, 29.8s, 1080×1920 — scored + narrated (9:16), 30fps.
 Source: `4thofJuly.mp4` (release asset `v1`), 3840×2160 @60fps, 81.8s.
 
 | # | Time | Shot | Source | Notes |
