@@ -93,3 +93,15 @@ done
 ffmpeg -v error -y -f concat -safe 0 -i "$OUT/list.txt" -c copy trailer_v1_picture.mp4
 ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 trailer_v1_picture.mp4
 echo "BUILD OK"
+
+# ---- Final mix (requires music.mp3 = Surfside Sunset) ----
+# Music bus: full 0-11.4s, hard stop, silence 11.4-13.8s, resume 13.8s, fade out on title
+ffmpeg -v error -y -i music.mp3 -t 11.4 -af "volume=0.9,afade=t=out:st=11.35:d=0.05" -ar 44100 -ac 2 m1.wav
+ffmpeg -v error -y -ss 11.4 -t 15.7 -i music.mp3 -af "volume=0.9,afade=t=in:st=0:d=0.03,afade=t=out:st=14.2:d=1.4" -ar 44100 -ac 2 m2.wav
+ffmpeg -v error -y -f lavfi -i "anullsrc=r=44100:cl=stereo" -t 2.4 gap.wav
+ffmpeg -v error -y -i m1.wav -i gap.wav -i m2.wav -filter_complex "[0:a][1:a][2:a]concat=n=3:v=0:a=1[out]" -map "[out]" music_bus.wav
+# Natural audio ducked to 0.3 under music, full during the silence gag
+ffmpeg -v error -y -i trailer_v1_picture.mp4 -i music_bus.wav \
+  -filter_complex "[0:a]volume='if(between(t,11.4,13.8),1.0,0.3)':eval=frame[nat];[nat][1:a]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[aout]" \
+  -map 0:v -map "[aout]" -c:v copy -c:a aac -b:a 192k -ar 44100 -movflags +faststart trailer_final.mp4
+echo "MIX OK"
